@@ -4,28 +4,33 @@
 #include <RED4ext/Scripting/Natives/Generated/vehicle/BaseObject.hpp>
 #include <RED4ext/Scripting/Natives/Generated/game/EffectSystem.hpp>
 
-// XInput Destructor
-/// @hash 2647855289
+// Input for tools/addresses.bat (zoltan). The plugin itself resolves every function by address hash; names are the
+// ones IDA_Cyberpunk_2077 confirms on 2.5.
 
+// virtual void * input::InputDeviceGamepadXInput::`scalar deleting destructor'(unsigned int)
+// ??_GInputDeviceGamepadXInput@input@@UEAAPEAXI@Z
+/// @hash 2647855289
 // 1.52 RVA: 0x196260 / 1663584
 // 1.62 RVA: 0x196960
 /// @pattern 48 85 C9 74 2E 53 48 83 EC 20 48 8B D9 48 8D 4C 24 30 E8 09 02 00 00 BA 01 00 00 00 48 8B CB E8
-using GamepadDestructor = void __fastcall (void *);
+using InputDeviceGamepadXInput_ScalarDeletingDestructor = void __fastcall (void *);
 
-// xpad Allocator/Init
+// red::UniquePtr<input::InputDeviceGamepadXInput> red::CreateUniquePtr<input::InputDeviceGamepadXInput, unsigned int &>(unsigned int &)
 /// @hash 3372825422
-using InitializeXPad = void *__fastcall (void *, uint32_t deviceID);
+using CreateUniquePtr_InputDeviceGamepadXInput = void *__fastcall (void *, uint32_t userIndex);
 
-// bool ManagerBackend::IsRelative(uint16_t);
+// static bool game::input::ManagerBackend::IsAxis(unsigned short)
+/// @hash 1279463200
+using ManagerBackend_IsAxis = bool __fastcall (uint16_t key);
+
+// static bool game::input::ManagerBackend::IsRelative(unsigned short)
 /// @hash 2490568903
-using IsAxis = bool __fastcall (uint16_t key);
+using ManagerBackend_IsRelative = bool __fastcall (uint16_t key);
 
-// bool ManagerBackend::IsKey(uint16_t);
+// static bool game::input::ManagerBackend::IsKey(unsigned short)
 /// @hash 989204148
-using IsButtonToAxis = bool __fastcall (uint16_t key);
+using ManagerBackend_IsKey = bool __fastcall (uint16_t key);
 
-// 2490568903 / 0x947310C7
-
-// bool ManagerBackend::IsPadKey(uint16_t);
+// static bool game::input::ManagerBackend::IsPadKey(unsigned short)
 /// @hash 1763577801
-using IsGamepad = bool __fastcall (uint16_t key);
+using ManagerBackend_IsPadKey = bool __fastcall (uint16_t key);

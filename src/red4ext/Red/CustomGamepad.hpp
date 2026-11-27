@@ -30,7 +30,7 @@ public:
 
   CustomGamepad(uint32_t & gamepadIndex) : BaseGamepad(gamepadIndex) {
     RawGameController::RawGameControllerAdded([this](winrt::Windows::Foundation::IInspectable const &, RawGameController const &addedController) {
-      concurrency::critical_section::scoped_lock{this->controllerListLock};
+      concurrency::critical_section::scoped_lock lock(this->controllerListLock);
       for (auto &controller : controllers) {
         if (!controller.connected) {
           spdlog::info("{:04X}:{:04X} reconnected to class: {}", addedController.HardwareVendorId(),
@@ -97,7 +97,7 @@ public:
 
     RawGameController::RawGameControllerRemoved(
         [this](winrt::Windows::Foundation::IInspectable const &, RawGameController const &removedController) {
-          concurrency::critical_section::scoped_lock{this->controllerListLock};
+          concurrency::critical_section::scoped_lock lock(this->controllerListLock);
           for (auto &controller : controllers) {
             if (controller.rawGameController == removedController) {
               auto name = winrt::to_string(removedController.DisplayName());
@@ -116,7 +116,10 @@ public:
     return EInputDevice::STADIA;
   }
 
+  // Update and Reset run on the game's input thread, while RawGameControllerAdded/Removed run on WinRT threads and
+  // can grow `controllers` (which moves its elements), so both sides hold controllerListLock.
   virtual void Update(RED4ext::DynArray<Input> & inputs, HWND hwnd) override {
+    concurrency::critical_section::scoped_lock lock(this->controllerListLock);
     for (auto &controller : controllers) {
       if (!controller.connected)
         continue;
@@ -165,6 +168,7 @@ public:
   }
 
   virtual void Reset(RED4ext::DynArray<Input> & inputs, HWND hwnd) override {
+    concurrency::critical_section::scoped_lock lock(this->controllerListLock);
     for (auto &controller : controllers) {
       if (!controller.connected)
         continue;

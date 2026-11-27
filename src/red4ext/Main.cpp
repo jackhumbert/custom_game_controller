@@ -43,29 +43,12 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::PluginHandle aHandle, RED4ext::
     ArchiveXL::RegisterArchive(aHandle, "custom_game_controller.archive");
     ModModuleFactory::GetInstance().Load(aSdk, aHandle);
 
-    // while (!aSdk->hooking->Attach(aHandle, RED4EXT_OFFSET_TO_ADDR(InitializeXPadAddr), &InitializeXPad,
-    //                               reinterpret_cast<void **>(&InitializeXPad_Original)))
-    //   ;
-    // while (!aSdk->hooking->Attach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsAxisAddr), &IsAxis,
-    //                               reinterpret_cast<void **>(&IsAxis_Original)))
-    //   ;
-    // while (!aSdk->hooking->Attach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsButtonToAxisAddr), &IsButtonToAxis,
-    //                               reinterpret_cast<void **>(&IsButtonToAxis_Original)))
-    //   ;
-    // while (!aSdk->hooking->Attach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsGamepadAddr), &IsGamepad,
-    //                               reinterpret_cast<void **>(&IsGamepad_Original)))
-    //   ;
-
     break;
   }
   case RED4ext::EMainReason::Unload: {
 
     spdlog::info("Shutting down");
     ModModuleFactory::GetInstance().Unload(aSdk, aHandle);
-    // aSdk->hooking->Detach(aHandle, RED4EXT_OFFSET_TO_ADDR(InitializeXPadAddr));
-    // aSdk->hooking->Detach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsAxisAddr));
-    // aSdk->hooking->Detach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsButtonToAxisAddr));
-    // aSdk->hooking->Detach(aHandle, RED4EXT_OFFSET_TO_ADDR(IsGamepadAddr));
     spdlog::shutdown();
     break;
   }

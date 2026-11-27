@@ -52,6 +52,7 @@ target_link_libraries(${MOD_SLUG}.dll
     ArchiveXL
     RedLib
     input_loader.dll
+    windowsapp # C++/WinRT (Windows.Gaming.Input)
 )
 
 configure_mod_file(src/input_loader/${MOD_SLUG}.xml red4ext/plugins/${MOD_SLUG}/inputs.xml)

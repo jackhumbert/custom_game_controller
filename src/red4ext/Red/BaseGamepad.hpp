@@ -21,15 +21,21 @@ struct SomeArgs {
   uint8_t unk05;
 };
 
+// Mirrors input::IInputDeviceGamepad (vftable ??_7IInputDeviceGamepad@input@@6B@, hash 3559394325), slot for slot,
+// so the game can call a CustomGamepad wherever it holds an InputDeviceGamepadXInput. Slot names are the ones
+// IDA_Cyberpunk_2077 confirms on 2.5 (InputDeviceGamepadXInput / InputDeviceGamepadSony overrides); sub_28 and sub_58
+// have no confirmed name yet. Checked against the 2.5 vftables: 12 slots, 0x00-0x58.
 class BaseGamepad {
 public:
   virtual ~BaseGamepad() {                                                    // 00
 
-  }                                          
+  }
+  // void Update(red::DynArray<input::BufferedInputEvent> &, uint64_t)
   virtual void Update(RED4ext::DynArray<Input>& inputs, HWND hwnd) {          // 08
-    
+
   }
 
+  // void Reset(red::DynArray<input::BufferedInputEvent> &, uint64_t)
   virtual void Reset(RED4ext::DynArray<Input>& inputs, HWND hwnd) {           // 10
 
   }
@@ -44,27 +50,33 @@ public:
 
   virtual void sub_28(SomeArgs * unk) {                                       // 28 fires on setup? related to axis
     return;
-  }                         
+  }
 
-  virtual uint64_t sub_30(SomeArgs * unk) {                                   // 30 fires after setup scePadSetLightBar
-    return 0;
-  }                                                    
+  // void SetLightColor(Color const &); the PlayStation pad sets its light bar
+  virtual void SetLightColor(const void * color) {                            // 30
+    return;
+  }
 
-  virtual void sub_38() {                                                     // 38 scePadResetLightBar
+  virtual void ResetLightColor() {                                            // 38
     return;
-  } 
-                                                     
-  virtual void sub_40(int a2) {                                               // 40 set lightbar?
+  }
+
+  virtual void SetPortHandle(int handle) {                                    // 40
     return;
-  } 
-                                                     
+  }
+
   virtual uint64_t GetDeviceID() const {                                      // 48
     return this->userIndex;
   }
 
   virtual bool IsConnected() const {                                          // 50
     return false;
-  }                                
+  }
+
+  // Pure in IInputDeviceGamepad; XInput's override returns false (2.5, xor al, al; ret).
+  virtual bool sub_58() const {                                               // 58
+    return false;
+  }
 
   BaseGamepad(uint32_t & gamepadIndex) { 
     userIndex = gamepadIndex;

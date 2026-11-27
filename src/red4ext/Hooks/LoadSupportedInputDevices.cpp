@@ -8,42 +8,53 @@
 
 using namespace RED4ext;
 
-auto static AddSupportedInputDevice = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *, 
+// Names below are the ones IDA_Cyberpunk_2077 confirms on 2.5.
+
+// red::Map<input::EInputDevice, InputDeviceTextureData> inputDevices is still at +0x68 on 2.5
+// (AddSupportedInputDevice: lea rcx, [rdi+68h] before Map::operator[]), though the class grew 0x1E8 -> 0x200.
+// The SDK no longer declares the field, so it is read here.
+using InputDeviceMap = Map<input::EInputDevice, ink::InputKeyIconManager::InputDeviceTextureData>;
+static InputDeviceMap & InputKeyIconManager_inputDevices(ink::InputKeyIconManager * self) {
+  return *reinterpret_cast<InputDeviceMap *>(reinterpret_cast<uintptr_t>(self) + 0x68);
+}
+
+// void ink::InputKeyIconManager::AddSupportedInputDevice(input::EInputDevice, THandle<ink::TextureAtlas> const &)
+auto static InputKeyIconManager_AddSupportedInputDevice = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *,
   input::EInputDevice device, Handle<ink::TextureAtlas> const & atlas
 )>(2219452775);
 
-auto static LoadTextureAtlas = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *, 
+// void ink::InputKeyIconManager::LoadAtlasSync(TResAsyncRef<ink::TextureAtlas> const &, THandle<ink::TextureAtlas> &)
+auto static InputKeyIconManager_LoadAtlasSync = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *,
   ResourceAsyncReference<ink::TextureAtlas> & iconAtlas, Handle<ink::TextureAtlas> & atlas
 )>(2295409473);
 
-auto static LoadInputDeviceIconMappings = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *, 
+// void ink::InputKeyIconManager::LoadInputDeviceIconMappings(ink::InputIconMappingJSON const &, InputDeviceTextureData &)
+auto static InputKeyIconManager_LoadInputDeviceIconMappings = UniversalRelocFunc<void (*)(ink::InputKeyIconManager *,
   ink::InputIconMappingJSON const &, ink::InputKeyIconManager::InputDeviceTextureData &
 )>(783035098);
 
 auto joystickInkAtlas = ResourceAsyncReference<ink::TextureAtlas>("user\\jackhumbert\\icons_joystick.inkatlas");
 Handle<ink::TextureAtlas> joystickTextureAtlas;
 
-//void ink::InputKeyIconManager::LoadSupportedInputDevices(void)
-// 1
-// 2
-// 3
-// 4
-// 5
-// 6 not loaded
-// 7 not loaded
-// 8
-// 9
-REGISTER_HOOK_HASH(void, 2939295274, LoadSupportedInputDevices, ink::InputKeyIconManager * self) {
-  LoadSupportedInputDevices_Original(self);
-  LoadTextureAtlas(self, joystickInkAtlas, joystickTextureAtlas);
-  AddSupportedInputDevice(self, input::EInputDevice::STADIA, joystickTextureAtlas);
+// void ink::InputKeyIconManager::LoadSupportedInputDevices(void)
+// ?LoadSupportedInputDevices@InputKeyIconManager@ink@@AEAAXXZ
+// The joystick icons go in the STADIA device slot, which the game leaves unloaded.
+REGISTER_HOOK_HASH(void, 2939295274, InputKeyIconManager_LoadSupportedInputDevices, ink::InputKeyIconManager * self) {
+  InputKeyIconManager_LoadSupportedInputDevices_Original(self);
+  InputKeyIconManager_LoadAtlasSync(self, joystickInkAtlas, joystickTextureAtlas);
+  InputKeyIconManager_AddSupportedInputDevice(self, input::EInputDevice::STADIA, joystickTextureAtlas);
 }
 
 // void ink::InputKeyIconManager::LoadTextureDictionaryJSON(void)
-REGISTER_HOOK_HASH(void, 2726303186, LoadTextureDictionaryJSON, ink::InputKeyIconManager * self) {
-  LoadTextureDictionaryJSON_Original(self);
+// ?LoadTextureDictionaryJSON@InputKeyIconManager@ink@@AEAAXXZ
+REGISTER_HOOK_HASH(void, 2726303186, InputKeyIconManager_LoadTextureDictionaryJSON, ink::InputKeyIconManager * self) {
+  InputKeyIconManager_LoadTextureDictionaryJSON_Original(self);
 
-  auto textureData = self->inputDevices.Get(input::EInputDevice::STADIA);
+  auto textureData = InputKeyIconManager_inputDevices(self).Get(input::EInputDevice::STADIA);
+  if (!textureData) {
+    spdlog::warn("No STADIA input device slot; joystick icons not loaded");
+    return;
+  }
   DynArray<ink::InputIconMappingJSON> mappings = {
     { "IK_Pad_A_CROSS", "a" },
     { "IK_Pad_B_CIRCLE", "b" },
@@ -121,12 +132,13 @@ REGISTER_HOOK_HASH(void, 2726303186, LoadTextureDictionaryJSON, ink::InputKeyIco
     { "IK_Joy16", "joy_b16" },
   };
   for (const auto & mapping : mappings) {
-    LoadInputDeviceIconMappings(self, mapping, *textureData);
+    InputKeyIconManager_LoadInputDeviceIconMappings(self, mapping, *textureData);
   }
 }
 
-// REGISTER_HOOK_HASH(input::EInputDevice, 1154358952, GetDeviceTypeForName, ink::InputKeyIconManager * self, CName name) {
+// input::EInputDevice ink::InputKeyIconManager::GetInputDeviceByName(CName) const
+// REGISTER_HOOK_HASH(input::EInputDevice, 1154358952, InputKeyIconManager_GetInputDeviceByName, ink::InputKeyIconManager * self, CName name) {
 //   if (name == "joystick")
 //     return input::EInputDevice::EID_COUNT;
-//   return GetDeviceTypeForName_Original(self, name);
+//   return InputKeyIconManager_GetInputDeviceByName_Original(self, name);
 // }
