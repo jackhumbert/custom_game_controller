@@ -10,9 +10,6 @@
 [submodule "deps/cyberpunk_cmake"]
 	path = deps/cyberpunk_cmake
 	url = https://github.com/jackhumbert/cyberpunk_cmake.git
-[submodule "deps/input_loader"]
-	path = deps/input_loader
-	url = https://github.com/jackhumbert/cyberpunk2077-input-loader.git
 [submodule "deps/red_lib"]
 	path = deps/red_lib
 	url = https://github.com/jackhumbert/cp2077-red-lib.git

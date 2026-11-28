@@ -12,11 +12,9 @@
 using namespace winrt;
 using namespace Windows::Gaming::Input;
 
-// void __fastcall GamepadDestructor(void *a1) {
-//   RED4ext::UniversalRelocFunc<decltype(&GamepadDestructor)> call(2647855289);
-//   return call(a1);
-// }
-
+// The gamepad the game polls on XInput port 3 (see Hooks/CreateUniquePtrXInputGamepad.cpp): every controller
+// Windows.Gaming.Input reports, each driven by the redscript class named after its USB ids
+// (CustomGameController_<VID>_<PID>, then CustomGameController_<VID>_XXXX, then CustomGameController).
 class CustomGamepad : public BaseGamepad {
 public:
   virtual ~CustomGamepad() override {
@@ -44,8 +42,6 @@ public:
       auto vid = addedController.HardwareVendorId();
       auto pid = addedController.HardwareProductId();
       spdlog::info("{:04X}:{:04X} {} connected", vid, pid, name);
-      auto id = winrt::to_string(addedController.NonRoamableId());
-      // spdlog::info("          id:       {}", (uint64_t)RED4ext::CName(id.c_str()));
       spdlog::info("          id:       {}", (uint64_t)controllers.size);
       spdlog::info("          buttons:  {}", addedController.ButtonCount());
       spdlog::info("          axes:     {}", addedController.AxisCount());
@@ -82,15 +78,6 @@ public:
 
         controller->rawGameController = addedController;
         controller->Setup(controllers.size);
-        //auto numButtons = controller->rawGameController.ButtonCount();
-        //for (auto i = 0; i < numButtons; ++i) {
-        //  spdlog::info("          button {} ({}) value: {}", i, (uint32_t)controller->rawGameController.GetButtonLabel(i),
-        //               controller->buttons[i]);
-        //}
-        //auto numSwitches = controller->rawGameController.SwitchCount();
-        //for (auto i = 0; i < numSwitches; ++i) {
-        //  spdlog::info("          switch {} value: {}", i, (uint32_t)controller->switches[i]);
-        //}
         controllers.EmplaceBack(*controller);
       }
     });

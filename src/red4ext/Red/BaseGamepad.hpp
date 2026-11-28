@@ -22,9 +22,9 @@ struct SomeArgs {
 };
 
 // Mirrors input::IInputDeviceGamepad (vftable ??_7IInputDeviceGamepad@input@@6B@, hash 3559394325), slot for slot,
-// so the game can call a CustomGamepad wherever it holds an InputDeviceGamepadXInput. Slot names are the ones
-// IDA_Cyberpunk_2077 confirms on 2.5 (InputDeviceGamepadXInput / InputDeviceGamepadSony overrides); sub_28 and sub_58
-// have no confirmed name yet. Checked against the 2.5 vftables: 12 slots, 0x00-0x58.
+// so the game can call a CustomGamepad wherever it holds an InputDeviceGamepadXInput. Slot names are the game's own
+// symbols for the InputDeviceGamepadXInput / InputDeviceGamepadSony overrides on 2.5, their mangled names matched
+// against cyberpunk2077_addresses.json; sub_28 and sub_58 have no known name. Checked against the 2.5 vftables: 12 slots, 0x00-0x58.
 class BaseGamepad {
 public:
   virtual ~BaseGamepad() {                                                    // 00

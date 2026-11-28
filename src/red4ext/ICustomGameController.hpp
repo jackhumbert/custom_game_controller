@@ -15,7 +15,6 @@ using namespace winrt;
 using namespace Windows::Gaming::Input;
 
 struct ICustomGameController : RED4ext::IScriptable {
-  // virtual RED4ext::CClass *GetNativeType() override;
   virtual ~ICustomGameController() override = default;
 
   RTTI_IMPL_TYPEINFO(ICustomGameController);

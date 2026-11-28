@@ -1,12 +1,10 @@
 #include <ICustomGameController.hpp>
+#include <AxisMath.hpp>
 #include <RED4ext/RED4ext.hpp>
 #include <RED4ext/Scripting/Stack.hpp>
 
 void ICustomGameController::Setup(int32_t index) {
   connected = true;
-  
-  //auto nrid = winrt::to_string(rawGameController.NonRoamableId());
-  //id = (uint64_t)RED4ext::CName(nrid.c_str());
   id = index;
   pid = rawGameController.HardwareProductId();
   vid = rawGameController.HardwareVendorId();
@@ -93,31 +91,10 @@ void ICustomGameController::UpdateValues() {
   }
 }
 
-float ICustomGameController::GetAxisValue(uint32_t index) { 
-  float value = axesNew[index] - axisCenters[index];
-  if (value > 0.0) {
-    if (axisCenters[index] != 1.0) {
-      value /= (1.0 - axisCenters[index]);
-    }
-  } else {
-    if (axisCenters[index] != 0.0) {
-      value /= axisCenters[index];
-    }
-  }
-  value *= (axisInversions[index] ? -1.0 : 1.0);
-  if (abs(value) < axisDeadzones[index]) {
-    value = 0.0;
-  } else {
-    if (value > 0.0) {
-      value -= axisDeadzones[index];
-    } else {
-      value += axisDeadzones[index];
-    }
-    if (axisDeadzones[index] != 1.0) {
-      value /= (1.0 - axisDeadzones[index]);
-    }
-  }
+float ICustomGameController::GetAxisValue(uint32_t index) {
+  float value = NormalizeAxis(axesNew[index], axisCenters[index], axisDeadzones[index], axisInversions[index]);
 
+  // the controller's script class may adjust it further
   auto onUpdate = GetType()->GetFunction("GetAxisValue");
   if (onUpdate) {
     auto rtti = RED4ext::CRTTISystem::Get();

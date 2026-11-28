@@ -1,0 +1,28 @@
+[size=5][b]Custom Game Controller[/b][/size]
+
+Lets joysticks, wheels, pedals, flight sticks and other game controllers drive Cyberpunk 2077, configured in redscript. Several devices (two joysticks, a wheel and its pedals) can be used at once.
+
+Every controller Windows reports is read by the mod. Each one is set up by a small redscript class you write for it, which maps its buttons and axes to the game's input keys: the gamepad keys, so it acts like a controller, or extra joystick keys you can bind to actions yourself. The joystick keys show their own icons in the game's input hints.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Cyberpunk 2077 2.5
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url] 1.31.0+
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4198]ArchiveXL[/url] 1.28.0+
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]Redscript[/url] 0.5.32+
+[/list]
+The game shows a message at start-up if one of them is missing or too old.
+
+[size=4][b]Installation[/b][/size]
+Install with Vortex or MO2, or extract the zip into the game's folder. Everything goes in [i]red4ext/plugins/custom_game_controller/[/i]; to uninstall, delete that folder.
+
+[size=4][b]Configuring a controller[/b][/size]
+Write a redscript class for your device and put it in a [i].reds[/i] file under [i]r6/scripts/[/i]. The mod picks the class by the controller's USB ids, which it writes to [i]red4ext/logs/custom_game_controller.log[/i] when the controller connects.
+
+[url=https://github.com/jackhumbert/custom_game_controller#configuring-a-controller]The guide on GitHub[/url] explains the class and lists the extra keys, and [url=https://github.com/jackhumbert/custom_game_controller/tree/main/examples]the examples[/url] have complete classes for an Xbox One controller, a Fanatec wheel base, and Thrustmaster T16000M and VKB Gladiator sticks.
+
+[size=4][b]Compatibility[/b][/size]
+The mod drives the game through the XInput port 3 gamepad, so a fourth XInput controller is replaced by it.
+
+[size=4][b]Bugs[/b][/size]
+[url=https://github.com/jackhumbert/custom_game_controller/issues]Open an issue on GitHub[/url] with [i]red4ext/logs/custom_game_controller.log[/i] attached.
