@@ -43,13 +43,35 @@ inline void InputKeyIconManager_LoadAtlasSync(RED4ext::ink::InputKeyIconManager 
   call(self, iconAtlas, atlas);
 }
 
+// int ink::InputKeyIconManager::GetInputKeyId(red::String const &): the EInputKey a key name in the icon JSON means
+inline int32_t InputKeyIconManager_GetInputKeyId(RED4ext::ink::InputKeyIconManager *self, const RED4ext::CString &name) {
+  static RED4ext::UniversalRelocFunc<int32_t (*)(RED4ext::ink::InputKeyIconManager *, const RED4ext::CString &)> call(
+      3855292048);
+  return call(self, name);
+}
+
+// ink::InputIconPartData & red::Map<int, ink::InputIconPartData>::GetRef<int>(int const &, ink::InputIconPartData const &)
+inline RED4ext::CName *InputIconPartMap_GetRef(void *map, const int32_t &key, const RED4ext::CName &defaultPart) {
+  static RED4ext::UniversalRelocFunc<RED4ext::CName *(*)(void *, const int32_t &, const RED4ext::CName &)> call(
+      65545298);
+  return call(map, key, defaultPart);
+}
+
 // void ink::InputKeyIconManager::LoadInputDeviceIconMappings(ink::InputIconMappingJSON const &, InputDeviceTextureData &)
-inline void InputKeyIconManager_LoadInputDeviceIconMappings(
-    RED4ext::ink::InputKeyIconManager *self, const RED4ext::ink::InputIconMappingJSON &mapping,
-    RED4ext::ink::InputKeyIconManager::InputDeviceTextureData &data) {
-  static RED4ext::UniversalRelocFunc<void (*)(RED4ext::ink::InputKeyIconManager *,
-                                              const RED4ext::ink::InputIconMappingJSON &,
-                                              RED4ext::ink::InputKeyIconManager::InputDeviceTextureData &)>
-      call(783035098);
-  call(self, mapping, data);
+// 2.51 inlines it into LoadTextureDictionaryJSON, so this is its body from there: the key's icon is the atlas part,
+// stored under the key's id, or the id + 343 for a "hold" icon. Keys 1..342 only.
+inline void InputKeyIconManager_LoadInputDeviceIconMappings(RED4ext::ink::InputKeyIconManager *self,
+                                                           const RED4ext::ink::InputIconMappingJSON &mapping,
+                                                           void *textureData) {
+  RED4ext::CString name(mapping.id.ToString());
+  int32_t key = InputKeyIconManager_GetInputKeyId(self, name);
+  if (static_cast<uint32_t>(key - 1) > 0x155) {
+    return;
+  }
+  if (mapping.hold) {
+    key += 343;
+  }
+  RED4ext::CName none;
+  // red::Map<int, ink::InputIconPartData> is at +0x10 in InputDeviceTextureData
+  *InputIconPartMap_GetRef(reinterpret_cast<uint8_t *>(textureData) + 0x10, key, none) = mapping.part;
 }

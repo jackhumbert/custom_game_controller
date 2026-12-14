@@ -11,9 +11,9 @@ acts like a controller, or the joystick keys below, which you can bind to action
 
 ## Requirements
 
-- Cyberpunk 2077 2.5
-- [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) 1.31.0+
-- [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) 1.28.0+
+- Cyberpunk 2077 2.51
+- [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) 1.32.0+
+- [ArchiveXL](https://www.nexusmods.com/cyberpunk2077/mods/4198) 1.29.0+
 - [Redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511) 0.5.32+
 
 The game shows a message at start-up if one of them is missing or too old.

@@ -3,9 +3,21 @@
 
 using namespace RED4ext;
 
+static auto joystickInkAtlas =
+    ResourceAsyncReference<ink::TextureAtlas>("user\\jackhumbert\\icons_joystick.inkatlas");
+static Handle<ink::TextureAtlas> joystickTextureAtlas;
+
 // void ink::InputKeyIconManager::LoadTextureDictionaryJSON(void)
 // ?LoadTextureDictionaryJSON@InputKeyIconManager@ink@@AEAAXXZ
+//
+// The constructor calls it last, right after it registers the supported devices (LoadSupportedInputDevices on 2.5,
+// inlined into the constructor on 2.51). So the joystick atlas is registered here first, as the 2.5 hook on
+// LoadSupportedInputDevices did, then the game reads its JSON, then the joystick keys get their icons.
 REGISTER_HOOK_HASH(void, 2726303186, InputKeyIconManager_LoadTextureDictionaryJSON, ink::InputKeyIconManager * self) {
+  if (!InputKeyIconManager_inputDevices(self).Get(JoystickIconDevice)) {
+    InputKeyIconManager_LoadAtlasSync(self, joystickInkAtlas, joystickTextureAtlas);
+    InputKeyIconManager_AddSupportedInputDevice(self, JoystickIconDevice, joystickTextureAtlas);
+  }
   InputKeyIconManager_LoadTextureDictionaryJSON_Original(self);
 
   auto textureData = InputKeyIconManager_inputDevices(self).Get(JoystickIconDevice);
@@ -92,6 +104,6 @@ REGISTER_HOOK_HASH(void, 2726303186, InputKeyIconManager_LoadTextureDictionaryJS
     { "IK_Joy16", "joy_b16" },
   };
   for (const auto & mapping : mappings) {
-    InputKeyIconManager_LoadInputDeviceIconMappings(self, mapping, *textureData);
+    InputKeyIconManager_LoadInputDeviceIconMappings(self, mapping, textureData);
   }
 }

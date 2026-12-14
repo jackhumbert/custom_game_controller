@@ -1,4 +1,5 @@
-// JoystickKeys (src/red4ext/JoystickKeys.hpp): the joystick keys the IsAxis and IsPadKey hooks add to the game's.
+// JoystickKeys (src/red4ext/JoystickKeys.hpp): the joystick keys the mod counts as pad keys and axes, and the game's own
+// key classes its 2.51 rewrites of the input functions test.
 #include "Check.hpp"
 #include <JoystickKeys.hpp>
 
@@ -33,4 +34,29 @@ TEST(joystick_is_either) {
 TEST(pad_axes_are_not_joystick_axes) {
   for (uint16_t key = 150; key <= 155; key++)
     CHECK(!JoystickKeys::IsAxis(key));
+}
+
+TEST(game_pad_keys) {
+  CHECK(JoystickKeys::Game::IsPadKey(136)); // IK_Pad_A_CROSS
+  CHECK(JoystickKeys::Game::IsPadKey(155)); // IK_Pad_RightAxisY
+  CHECK(!JoystickKeys::Game::IsPadKey(156));
+  CHECK(JoystickKeys::Game::IsPadKey(261));
+  CHECK(JoystickKeys::Game::IsPadKey(267));
+  CHECK(!JoystickKeys::Game::IsPadKey(268));
+  CHECK(!JoystickKeys::Game::IsPadKey(200)); // IK_Joy1: only the mod's IsPadKey counts it
+  CHECK(JoystickKeys::IsPadKey(200));
+  CHECK(JoystickKeys::IsPadKey(243));
+  CHECK(!JoystickKeys::IsPadKey(228)); // IK_MouseX
+}
+
+TEST(game_other_key_classes) {
+  CHECK(JoystickKeys::Game::IsAxis(150));
+  CHECK(JoystickKeys::Game::IsAxis(279));
+  CHECK(!JoystickKeys::Game::IsAxis(240)); // IK_JoyX
+  CHECK(JoystickKeys::Game::IsJcmsKey(280));
+  CHECK(JoystickKeys::Game::IsJcmsKey(338));
+  CHECK(!JoystickKeys::Game::IsJcmsKey(339));
+  CHECK(JoystickKeys::Game::IsCacheInputPadKey(274));
+  CHECK(!JoystickKeys::Game::IsCacheInputPadKey(273));
+  CHECK(!JoystickKeys::Game::IsCacheInputPadKey(280));
 }

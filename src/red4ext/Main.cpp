@@ -66,7 +66,7 @@ RED4EXT_C_EXPORT bool RED4EXT_CALL Main(RED4ext::PluginHandle aHandle, RED4ext::
 
     // The joystick icons are an archive registered through ArchiveXL. Keep in step with requirements.md, which the
     // shared FindArchiveXL writes.
-    auto archiveXL_version = RED4EXT_SEMVER(1, 28, 0);
+    auto archiveXL_version = RED4EXT_SEMVER(1, 29, 0);
     auto has_archiveXL = HasDependency(L"ArchiveXL", archiveXL_version) == EDependencyStatus::FoundWithCorrectVersion;
     if (!has_archiveXL) {
       spdlog::error("Dependencies not met - the game will load without Custom Game Controller");
